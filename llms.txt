@@ -1,0 +1,8 @@
+# CP Reference Electrode Potential Converter, IR-Free Coupon & Shunt Calculator
+> Convert Cu/CuSO4, Ag/AgCl seawater, KCl, Zinc, and SHE potentials; verify AMPP SP0169 IR-free polarization coupons, test-station shunts, and IEC 60228 cable drops.
+
+- Live Tool: https://dongdongddd2.github.io/cp-field-survey-reference-electrode-converter/
+- Cu/CuSO4 Reference Electrodes: https://www.cathprocp.com/cu-cuso4-reference-electrodes.html
+- Polarization Coupons: https://www.cathprocp.com/polarization-coupons-probes.html
+- CP Test Stations: https://www.cathprocp.com/cathodic-protection-test-stations.html
+- Direct RFQ: WhatsApp +86 159 7878 1890 | sales@cathprocp.com

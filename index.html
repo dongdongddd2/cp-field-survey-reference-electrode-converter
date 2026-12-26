@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reference Electrode Potential Converter (Cu/CuSO4 vs Ag/AgCl), IR-Free Coupon &amp; Shunt Calculator</title>
+  <meta name="description" content="Interactive cathodic protection field survey workbench: convert potentials between Cu/CuSO4 (CSE), Ag/AgCl/Seawater, Sat. KCl, Zinc, and SHE with temperature correction; verify AMPP SP0169 IR-free polarization coupon criteria; calculate test station shunt current and IEC 60228 DC cable voltage drop.">
+  <link rel="canonical" href="https://dongdongddd2.github.io/cp-field-survey-reference-electrode-converter/">
+  <meta property="og:title" content="CP Reference Electrode Converter, Polarization Coupon IR-Free Check &amp; Shunt Calculator">
+  <meta property="og:description" content="Convert Cu/CuSO4, Ag/AgCl seawater, KCl, Zinc, and SHE potentials; evaluate 850 mV / 100 mV polarization coupons; compute test-post shunt current &amp; DC cable drop.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Cathodic Protection Reference Electrode Converter, IR-Free Coupon & Shunt Calculator",
+        "applicationCategory": "EngineeringApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Jiaozuo Huayu Magnesium Co., Ltd. (CathPro)",
+          "url": "https://www.cathprocp.com"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do you convert -850 mV vs Cu/CuSO4 (CSE) to Ag/AgCl/Seawater and High-Purity Zinc?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "At 25 °C, saturated Cu/CuSO4 (CSE) is +316 mV vs SHE, Ag/AgCl in 3.5% seawater is approximately +250 mV vs SHE, and high-purity ASTM B418 zinc in seawater is approximately -780 mV vs SHE. Therefore, -850 mV vs CSE equals -534 mV vs SHE, approximately -784 mV vs Ag/AgCl/seawater (note DNV-RP-B401 sets -800 mV vs Ag/AgCl/seawater for submerged carbon steel), and +246 mV vs Zinc."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does temperature affect a Cu/CuSO4 reference electrode reading in the field?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A saturated copper/copper-sulfate electrode (CSE) has a positive temperature coefficient of approximately +0.90 mV/°C relative to 25 °C: E_true(25°C) = E_measured(T) - 0.90*(T - 25) mV."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why use an IR-free polarization coupon at a cathodic protection test station?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Disconnecting a steel polarization coupon attached at the test post eliminates soil ohmic IR drop instantaneously without interrupting multiple pipeline rectifiers or sacrificial magnesium anodes, directly verifying both the -850 mV CSE instant-off criterion and the 100 mV polarization decay criterion under AMPP SP0169 and ISO 15589-1."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --slate: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0369a1;
+      --wa: #15803d;
+      --wa-hover: #166534;
+      --target-size: 44px;
+    }
+    @media (pointer: coarse) { :root { --target-size: 48px; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+    :where(a, code) { overflow-wrap: anywhere; }
+    h1, h2, h3 { text-wrap: balance; margin-top: 0; line-height: 1.25; }
+    p, li { text-wrap: pretty; }
+    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    header.topbar {
+      background: var(--navy);
+      color: #f8fafc;
+      padding: 1.25rem 1rem;
+      border-bottom: 3px solid var(--accent);
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 1rem; }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #7dd3fc;
+      border: 1px solid #334155;
+      border-radius: 4px;
+    }
+    .top-links { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .top-links a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .top-links a:hover { background: #1e293b; color: #fff; }
+    header h1 { font-size: clamp(1.32rem, 2.5vw, 1.88rem); margin-bottom: 0.4rem; color: #fff; }
+    header p.sub { margin: 0; color: #cbd5e1; font-size: 0.94rem; max-width: 920px; }
+
+    main { padding: 1.5rem 0 3rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    @media (min-width: 940px) { .grid-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.2rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    fieldset {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.9rem;
+      margin: 0 0 0.95rem 0;
+      min-inline-size: 0;
+    }
+    legend { font-weight: 700; font-size: 0.88rem; color: var(--slate); padding: 0 0.35rem; }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    @media (min-width: 560px) { .field-row { grid-template-columns: 1fr 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }
+    .field:last-child { margin-bottom: 0; }
+    label { font-size: 0.85rem; font-weight: 600; color: var(--slate); }
+    .hint { font-size: 0.76rem; color: var(--muted); }
+    input[type="number"], select {
+      font: inherit;
+      font-size: max(1rem, 16px);
+      padding: 0.5rem 0.65rem;
+      min-height: var(--target-size);
+      border: 1px solid #64748b;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--navy);
+      width: 100%;
+    }
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .pot-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.65rem;
+    }
+    .pot-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .pot-val { font-size: 1.25rem; font-weight: 800; color: var(--navy); margin-top: 0.15rem; }
+    .pot-sub { font-size: 0.73rem; color: var(--muted); }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      margin-top: 0.5rem;
+    }
+    .pill-pass { background: #dcfce7; color: #14532d; border: 1px solid #16a34a; }
+    .pill-warn { background: #fef9c3; color: #713f12; border: 1px solid #eab308; }
+    .pill-fail { background: #fee2e2; color: #7f1d1d; border: 1px solid #dc2626; }
+
+    .svg-scale {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      margin-top: 0.85rem;
+    }
+    .svg-scale svg { width: 100%; height: auto; display: block; }
+
+    .cta-panel {
+      background: #f0fdf4;
+      border: 2px solid #16a34a;
+      border-radius: 6px;
+      padding: 1.15rem;
+      margin-top: 0.5rem;
+    }
+    .cta-panel h2 { font-size: 1.1rem; color: #14532d; margin-bottom: 0.35rem; }
+    .cta-panel p { margin: 0 0 0.85rem 0; font-size: 0.88rem; color: #166534; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+    .btn-wa, .btn-link, .btn-sec {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.65rem 1rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-wa { background: var(--wa); color: #fff; border: none; flex: 1 1 260px; }
+    .btn-wa:hover { background: var(--wa-hover); }
+    .btn-link { background: var(--navy); color: #fff; border: 1px solid var(--navy); flex: 1 1 200px; }
+    .btn-sec { background: #fff; color: var(--navy); border: 1px solid var(--border); flex: 1 1 180px; }
+
+    .note-strip {
+      background: #f1f5f9;
+      border-left: 4px solid #475569;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.82rem;
+      color: #334155;
+      border-radius: 4px;
+      margin-top: 1.25rem;
+    }
+    footer { background: var(--navy); color: #cbd5e1; padding: 2rem 1rem; font-size: 0.84rem; }
+    footer a { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand-row">
+        <span class="badge">AMPP TM0497 · ISO 15589-1 · ISO 22426 · IEC 60228</span>
+        <nav class="top-links" aria-label="Monitoring hardware links">
+          <a href="https://dongdongddd2.github.io/">All CP Calculators</a>
+          <a href="https://www.cathprocp.com/cu-cuso4-reference-electrodes.html" target="_blank" rel="noopener">Cu/CuSO4 Electrodes</a>
+          <a href="https://www.cathprocp.com/polarization-coupons-probes.html" target="_blank" rel="noopener">Polarization Coupons</a>
+          <a href="https://www.cathprocp.com/cathodic-protection-test-stations.html" target="_blank" rel="noopener">CP Test Stations</a>
+        </nav>
+      </div>
+      <h1>CP Reference Electrode Potential Converter, IR-Free Coupon &amp; Test-Station Shunt Workbench</h1>
+      <p class="sub">Convert measured structure potentials across Cu/CuSO4 (CSE), Ag/AgCl/Seawater, Sat. KCl, High-Purity Zinc, and SHE with temperature &amp; chloride compensation; verify IR-free polarization coupons, calibrated shunt currents, and IEC 60228 DC cable drops.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid-2">
+      <!-- Module 1: Reference Electrode Potential Matrix Converter -->
+      <section class="card" aria-labelledby="mod1-h">
+        <h2 id="mod1-h" style="font-size:1.12rem;margin-bottom:0.75rem;">1. Reference Electrode Potential Converter (Temperature &amp; Salinity Corrected)</h2>
+        <form id="refForm" action="#mod1-h" method="GET">
+          <fieldset>
+            <legend>Field Multimeter Potential Input</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="inPotMv">Measured Structure Potential (mV)</label>
+                <input type="number" id="inPotMv" value="-850" min="-2800" max="1500" step="1">
+              </div>
+              <div class="field">
+                <label for="refType">Measured Against Reference Cell</label>
+                <select id="refType">
+                  <option value="CSE" selected>Cu/CuSO4 Saturated (CSE, Soil)</option>
+                  <option value="AGCL_SW">Ag/AgCl / Seawater (Nernst Cl⁻)</option>
+                  <option value="AGCL_KCL">Ag/AgCl / Saturated KCl</option>
+                  <option value="ZINC_SW">High-Purity Zinc (ASTM B418 Seawater)</option>
+                  <option value="SCE">Saturated Calomel (SCE)</option>
+                  <option value="SHE">Standard Hydrogen Electrode (SHE)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="cellTemp">Electrolyte Temperature (°C)</label>
+                <input type="number" id="cellTemp" value="25" min="0" max="60" step="1">
+                <span class="hint">CSE: +0.90 mV/°C · Ag/AgCl: -0.60 mV/°C</span>
+              </div>
+              <div class="field">
+                <label for="salinityPct">Water Salinity for Ag/AgCl (% NaCl)</label>
+                <input type="number" id="salinityPct" value="3.5" min="0.1" max="5.0" step="0.1">
+                <span class="hint">Open seawater: 3.5% · Brackish estuary: 0.5–1.5%</span>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="matrix-grid" aria-live="polite">
+          <div class="pot-card">
+            <div class="pot-lbl">vs Cu/CuSO4 (CSE)</div>
+            <div class="pot-val num" id="outCse">-850 mV</div>
+            <div class="pot-sub">Soil criterion ≤ -850 mV</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">vs Ag/AgCl (Seawater)</div>
+            <div class="pot-val num" id="outAgSw">-784 mV</div>
+            <div class="pot-sub">Marine criterion ≤ -800 mV</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">vs Ag/AgCl (Sat. KCl)</div>
+            <div class="pot-val num" id="outAgKcl">-733 mV</div>
+            <div class="pot-sub">+199 mV vs SHE @ 25 °C</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">vs Pure Zinc (Seawater)</div>
+            <div class="pot-val num" id="outZn">+246 mV</div>
+            <div class="pot-sub">Marine criterion ≤ +250 mV</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">vs SHE (Standard H₂)</div>
+            <div class="pot-val num" id="outShe">-534 mV</div>
+            <div class="pot-sub">Thermodynamic datum 0 mV</div>
+          </div>
+        </div>
+
+        <div class="svg-scale">
+          <svg viewBox="0 0 540 86" role="img" aria-label="Cathodic protection potential zone indicator vs Cu/CuSO4 CSE">
+            <rect x="10" y="28" width="140" height="16" fill="#fecaca" rx="2"/>
+            <rect x="150" y="28" width="230" height="16" fill="#bbf7d0" rx="2"/>
+            <rect x="380" y="28" width="150" height="16" fill="#fef08a" rx="2"/>
+            <text x="80" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b">Under (&gt; -850 mV)</text>
+            <text x="265" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">Protected (-850 to -1200 mV CSE)</text>
+            <text x="455" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#854d0e">Over (&lt; -1200 mV)</text>
+            <circle id="potMarker" cx="150" cy="36" r="7" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+            <text x="14" y="66" font-size="10" fill="#475569">-400 mV</text>
+            <text x="135" y="66" font-size="10" font-weight="700" fill="#0f172a">-850 mV</text>
+            <text x="360" y="66" font-size="10" font-weight="700" fill="#0f172a">-1200 mV</text>
+            <text x="485" y="66" font-size="10" fill="#475569">-1750 mV</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Module 2: Polarization Coupon IR-Free & 100 mV Decay Criterion -->
+      <section class="card" aria-labelledby="mod2-h">
+        <h2 id="mod2-h" style="font-size:1.12rem;margin-bottom:0.75rem;">2. Polarization Coupon IR-Free Instant-Off &amp; 100 mV Decay Evaluator</h2>
+        <form id="couponForm" action="#mod2-h" method="GET">
+          <fieldset>
+            <legend>Test Station Coupon Readings (mV vs Cu/CuSO4 CSE)</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="vOn">Coupon ON Potential, E_on (mV)</label>
+                <input type="number" id="vOn" value="-1120" min="-3500" max="0" step="5">
+              </div>
+              <div class="field">
+                <label for="vOff">Coupon Instant-OFF (IR-Free), E_off (mV)</label>
+                <input type="number" id="vOff" value="-935" min="-2500" max="0" step="5">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="vNative">Native / Depolarized Potential (mV)</label>
+                <input type="number" id="vNative" value="-610" min="-1200" max="0" step="5">
+              </div>
+              <div class="field">
+                <label for="srbSoil">Microbial SRB / Anaerobic Soil Condition</label>
+                <select id="srbSoil">
+                  <option value="normal" selected>Aerated Soil (-850 mV CSE Criterion)</option>
+                  <option value="srb">SRB / Anaerobic Soil (-950 mV CSE Criterion)</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="matrix-grid" aria-live="polite">
+          <div class="pot-card">
+            <div class="pot-lbl">Soil Ohmic IR Drop</div>
+            <div class="pot-val num" id="outIrDrop">185 mV</div>
+            <div class="pot-sub">|E_on - E_off| eliminated</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">Polarization Shift</div>
+            <div class="pot-val num" id="outShift">325 mV</div>
+            <div class="pot-sub">|E_off - E_native| ≥ 100 mV</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">Criterion Status</div>
+            <div class="pot-val" id="outCritShort" style="font-size:1.05rem;">PROTECTED</div>
+            <div class="pot-sub" id="outCritRule">AMPP SP0169 / ISO 15589-1</div>
+          </div>
+        </div>
+        <div id="couponVerdict" class="status-pill pill-pass">PASS — Instant-Off (-935 mV) meets -850 mV CSE criterion and 325 mV shift exceeds 100 mV polarization threshold without coating disbondment risk.</div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <!-- Module 3: Test Station & Junction Box Shunt Current Calculator -->
+      <section class="card" aria-labelledby="mod3-h">
+        <h2 id="mod3-h" style="font-size:1.12rem;margin-bottom:0.75rem;">3. Test Station &amp; Junction Box Calibrated Shunt Current Calculator</h2>
+        <form id="shuntForm" action="#mod3-h" method="GET">
+          <fieldset>
+            <legend>Shunt Rating &amp; Millivolt Drop</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="shuntType">Standard CP Shunt Rating</label>
+                <select id="shuntType">
+                  <option value="0.01" selected>0.01 Ω Precision Anode Shunt (10 mV / A)</option>
+                  <option value="0.001">0.001 Ω High-Current Shunt (1 mV / A)</option>
+                  <option value="0.1">0.10 Ω Sacrificial Mg Micro-Shunt (100 mV / A)</option>
+                  <option value="0.003333">50 mV / 15 A Junction Box Bus Shunt</option>
+                  <option value="0.001">50 mV / 50 A Rectifier Header Shunt</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="shuntMv">Measured Shunt Voltage Drop (mV)</label>
+                <input type="number" id="shuntMv" value="1.85" min="0" max="500" step="0.05">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="couponAreaCm2">Optional Coupon Surface Area (cm²)</label>
+                <input type="number" id="couponAreaCm2" value="10" min="1" max="500" step="1">
+              </div>
+              <div class="field">
+                <label for="hwQty">Survey Stations / Posts Required (pcs)</label>
+                <input type="number" id="hwQty" value="25" min="1" max="2000" step="1">
+              </div>
+            </div>
+          </fieldset>
+        </form>
+        <div class="matrix-grid" aria-live="polite">
+          <div class="pot-card">
+            <div class="pot-lbl">Calculated DC Current</div>
+            <div class="pot-val num" id="outShuntAmp">0.185 A</div>
+            <div class="pot-sub num" id="outShuntMa">185.0 mA</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">Coupon Current Density</div>
+            <div class="pot-val num" id="outCouponCd">185.0 A/m²</div>
+            <div class="pot-sub">If shunt measures coupon drain</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">Annual Charge Drain</div>
+            <div class="pot-val num" id="outAnnualAh">1,621 Ah/yr</div>
+            <div class="pot-sub">~1.47 kg/yr Mg M1C @ 1100 Ah/kg</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Module 4: IEC 60228 CP DC Cable Voltage Drop & Insulation Selector -->
+      <section class="card" aria-labelledby="mod4-h">
+        <h2 id="mod4-h" style="font-size:1.12rem;margin-bottom:0.75rem;">4. IEC 60228 Cathodic Protection DC Cable Voltage Drop Calculator</h2>
+        <form id="cableForm" action="#mod4-h" method="GET">
+          <fieldset>
+            <legend>Copper Conductor Sizing &amp; Insulation Jacket</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="cabCurrent">DC Circuit Current (A)</label>
+                <input type="number" id="cabCurrent" value="15" min="0.05" max="500" step="0.5">
+              </div>
+              <div class="field">
+                <label for="cabLen">One-Way Cable Route Length (m)</label>
+                <input type="number" id="cabLen" value="180" min="1" max="10000" step="5">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="cabSize">Copper Cross-Section (IEC 60228)</label>
+                <select id="cabSize">
+                  <option value="4">4 mm² (Test Lead / Coupon Wire)</option>
+                  <option value="6">6 mm² (~10 AWG Sacrificial Anode Tail)</option>
+                  <option value="10">10 mm² (~8 AWG Prepackaged Mg Lead)</option>
+                  <option value="16" selected>16 mm² (~6 AWG Anode Header / Drain)</option>
+                  <option value="25">25 mm² (~4 AWG ICCP Feeder)</option>
+                  <option value="35">35 mm² (~2 AWG ICCP Main Header)</option>
+                  <option value="50">50 mm² (~1/0 AWG Heavy Rectifier Loop)</option>
+                  <option value="70">70 mm² (~2/0 AWG Deep-Well Feeder)</option>
+                  <option value="95">95 mm² (~3/0 AWG Long-Distance Feeder)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cabJacket">Insulation System</label>
+                <select id="cabJacket">
+                  <option value="HMWPE" selected>HMWPE (ASTM D1248 Buried Groundbed)</option>
+                  <option value="PVDF/HMWPE">PVDF / HMWPE Dual-Layer (Chlorine Deep-Well)</option>
+                  <option value="XLPE/PVC">XLPE / PVC (Test Station &amp; Sacrificial Lead)</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+        <div class="matrix-grid" aria-live="polite">
+          <div class="pot-card">
+            <div class="pot-lbl">One-Way Voltage Drop</div>
+            <div class="pot-val num" id="outVdrop1">2.96 V</div>
+            <div class="pot-sub num" id="outR1">0.197 Ω @ 25 °C</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">Full 2-Way Loop Drop</div>
+            <div class="pot-val num" id="outVdrop2">5.92 V</div>
+            <div class="pot-sub">Anode + Structure return</div>
+          </div>
+          <div class="pot-card">
+            <div class="pot-lbl">Power Dissipation</div>
+            <div class="pot-val num" id="outWatts">44.4 W</div>
+            <div class="pot-sub" id="outCabAdvice">Within standard ICCP margin</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- High-Conversion Direct RFQ Panel for CP Monitoring & Cable Package -->
+    <section class="cta-panel" aria-labelledby="rfq-h">
+      <h2 id="rfq-h">5. Request CP Field Monitoring Hardware &amp; Cable Package Quote from CathPro</h2>
+      <p id="pkgLine">Selected Monitoring MTO: 25 × CP Test Stations (SS316L / Carbon Steel / GRP with Shunts) + 25 × Dry-Shipped Cu/CuSO4 Reference Electrodes + 25 × IR-Free Polarization Coupons + 360 m × 16 mm² HMWPE CP Cable.</p>
+      <div class="cta-row">
+        <a id="waLink" class="btn-wa" href="https://wa.me/8615978781890?text=Hello%20CathPro" target="_blank" rel="noopener">
+          WhatsApp Monitoring Package Quote (+86 159 7878 1890)
+        </a>
+        <a class="btn-link" href="https://www.cathprocp.com/cu-cuso4-reference-electrodes.html" target="_blank" rel="noopener">
+          Cu/CuSO4 &amp; Ag/AgCl Electrodes
+        </a>
+        <a class="btn-link" href="https://www.cathprocp.com/cathodic-protection-test-stations.html" target="_blank" rel="noopener">
+          CP Test Stations &amp; Shunts
+        </a>
+        <a class="btn-sec" href="https://www.cathprocp.com/polarization-coupons-probes.html" target="_blank" rel="noopener">
+          Polarization Coupons
+        </a>
+        <a id="mailLink" class="btn-sec" href="mailto:sales@cathprocp.com">
+          Email MTO (sales@cathprocp.com)
+        </a>
+      </div>
+    </section>
+
+    <div class="note-strip">
+      <strong>Supply Scope &amp; Air/Sea Logistics Notice:</strong> CathPro (Jiaozuo Huayu Magnesium Co., Ltd.) supplies documented CP monitoring and cabling packages (permanent &amp; portable <code>Cu/CuSO4</code> and seawater <code>Ag/AgCl</code> reference electrodes, IR-free polarization coupons, carbon steel / stainless steel / GRP test station posts with terminal boards and calibrated shunts, custom copper-busbar junction boxes per approved drawing, and XLPE/PVC, HMWPE, or PVDF/HMWPE cables) as <strong>Project Package Supplier</strong> alongside in-house manufactured sacrificial anodes. Reference electrodes are dispatched internationally in <strong>dry-shipped sealed cavity state</strong> for on-site hydration to comply with aviation and courier safety rules. Standard workshop test stations include housing, terminal board, removable link straps, and shunts (explosion-proof third-party glands/certificates, custom foamed gaskets, and wireless telemetry loggers Not Supplied).
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>CathPro</strong> — Export Brand of <strong>Jiaozuo Huayu Magnesium Co., Ltd.</strong> (Established 2001 · Jiaozuo, Henan, China).</p>
+      <p>Direct Engineering &amp; MTO Desk: <a href="https://wa.me/8615978781890?text=Hello%20CathPro%2C%20please%20quote%20our%20CP%20reference%20electrodes%2C%20test%20stations%2C%20and%20polarization%20coupons.">WhatsApp +86 159 7878 1890</a> · <a href="mailto:sales@cathprocp.com">sales@cathprocp.com</a> · <a href="https://www.cathprocp.com">https://www.cathprocp.com</a></p>
+    </div>
+  </footer>
+
+  <script>
+    function updateAll() {
+      // 1. Reference Electrode Potential Conversion (mV vs SHE datum)
+      const val = parseFloat(document.getElementById("inPotMv").value) || -850;
+      const ref = document.getElementById("refType").value;
+      const T = parseFloat(document.getElementById("cellTemp").value) || 25;
+      const sal = Math.max(0.05, parseFloat(document.getElementById("salinityPct").value) || 3.5);
+
+      const eCse_she = 316.0 + 0.90 * (T - 25.0);
+      // Ag/AgCl Nernst shift with salinity relative to 3.5% seawater (+250 mV vs SHE @ 25C)
+      const eAgSw_she = 250.0 - 0.60 * (T - 25.0) - 59.16 * Math.log10(sal / 3.5);
+      const eAgKcl_she = 199.0 - 1.01 * (T - 25.0);
+      const eZn_she = -780.0;
+      const eSce_she = 241.0 - 0.66 * (T - 25.0);
+
+      const offsets = { CSE: eCse_she, AGCL_SW: eAgSw_she, AGCL_KCL: eAgKcl_she, ZINC_SW: eZn_she, SCE: eSce_she, SHE: 0.0 };
+      const vShe = val + offsets[ref];
+
+      const vCse = Math.round(vShe - eCse_she);
+      const vAgSw = Math.round(vShe - eAgSw_she);
+      const vAgKcl = Math.round(vShe - eAgKcl_she);
+      const vZn = Math.round(vShe - eZn_she);
+      const vSheRnd = Math.round(vShe);
+
+      const fmt = (n) => (n > 0 ? `+${n} mV` : `${n} mV`);
+      document.getElementById("outCse").textContent = fmt(vCse);
+      document.getElementById("outAgSw").textContent = fmt(vAgSw);
+      document.getElementById("outAgKcl").textContent = fmt(vAgKcl);
+      document.getElementById("outZn").textContent = fmt(vZn);
+      document.getElementById("outShe").textContent = fmt(vSheRnd);
+
+      // Update SVG marker (-400 to -1750 mV mapped across x=10..530)
+      const clamped = Math.max(-1750, Math.min(-400, vCse));
+      let mx = 10;
+      if (clamped >= -850) mx = 10 + ((-400 - clamped) / 450) * 140;
+      else if (clamped >= -1200) mx = 150 + ((-850 - clamped) / 350) * 230;
+      else mx = 380 + ((-1200 - clamped) / 550) * 150;
+      document.getElementById("potMarker").setAttribute("cx", mx.toFixed(1));
+
+      // 2. Polarization Coupon Evaluation
+      const vOn = parseFloat(document.getElementById("vOn").value) || -1120;
+      const vOff = parseFloat(document.getElementById("vOff").value) || -935;
+      const vNat = parseFloat(document.getElementById("vNative").value) || -610;
+      const isSrb = document.getElementById("srbSoil").value === "srb";
+      const targetMv = isSrb ? -950 : -850;
+
+      const irDrop = Math.round(Math.abs(vOn - vOff));
+      const polShift = Math.round(Math.abs(vOff - vNat));
+      document.getElementById("outIrDrop").textContent = `${irDrop} mV`;
+      document.getElementById("outShift").textContent = `${polShift} mV`;
+
+      const verdictEl = document.getElementById("couponVerdict");
+      const shortEl = document.getElementById("outCritShort");
+      if (vOff < -1200) {
+        shortEl.textContent = "OVER-POLARIZED";
+        verdictEl.className = "status-pill pill-warn";
+        verdictEl.textContent = `CAUTION — Instant-Off (${vOff} mV CSE) is more negative than -1,200 mV CSE; check for hydrogen evolution and FBE/3LPE coating cathodic disbondment.`;
+      } else if (vOff <= targetMv) {
+        shortEl.textContent = "PASS (IR-FREE)";
+        verdictEl.className = "status-pill pill-pass";
+        verdictEl.textContent = `PASS — Instant-Off (${vOff} mV CSE) satisfies ${targetMv} mV CSE criterion (IR drop ${irDrop} mV removed; polarization shift ${polShift} mV).`;
+      } else if (!isSrb && polShift >= 100) {
+        shortEl.textContent = "PASS (100 mV)";
+        verdictEl.className = "status-pill pill-pass";
+        verdictEl.textContent = `PASS — Instant-Off (${vOff} mV) is positive of -850 mV, but ${polShift} mV polarization decay meets the AMPP SP0169 100 mV polarization criterion.`;
+      } else {
+        shortEl.textContent = "UNDER-PROTECTED";
+        verdictEl.className = "status-pill pill-fail";
+        verdictEl.textContent = `ACTION REQUIRED — Instant-Off (${vOff} mV CSE) does not meet ${targetMv} mV criterion and polarization shift (${polShift} mV) is insufficient.`;
+      }
+
+      // 3. Shunt Current
+      const rShunt = parseFloat(document.getElementById("shuntType").value) || 0.01;
+      const mvShunt = Math.max(0, parseFloat(document.getElementById("shuntMv").value) || 0);
+      const areaCm2 = Math.max(0.1, parseFloat(document.getElementById("couponAreaCm2").value) || 10);
+      const amps = (mvShunt / 1000.0) / rShunt;
+      const cdAm2 = amps / (areaCm2 / 10000.0);
+      const ahYr = amps * 8760.0;
+
+      document.getElementById("outShuntAmp").textContent = `${amps.toFixed(3)} A`;
+      document.getElementById("outShuntMa").textContent = `${(amps * 1000).toFixed(1)} mA`;
+      document.getElementById("outCouponCd").textContent = `${cdAm2.toFixed(2)} A/m²`;
+      document.getElementById("outAnnualAh").textContent = `${Math.round(ahYr).toLocaleString()} Ah/yr`;
+
+      // 4. Cable Drop (IEC 60228 copper @ T)
+      const iCab = Math.max(0, parseFloat(document.getElementById("cabCurrent").value) || 15);
+      const lenM = Math.max(1, parseFloat(document.getElementById("cabLen").value) || 180);
+      const mm2 = parseFloat(document.getElementById("cabSize").value) || 16;
+      const jacket = document.getElementById("cabJacket").value;
+      const rhoT = 0.017241 * (1 + 0.00393 * (T - 20.0));
+      const rOneWay = (rhoT * lenM) / mm2;
+      const v1 = iCab * rOneWay;
+      const v2 = v1 * 2;
+      const watts = iCab * v1;
+
+      document.getElementById("outVdrop1").textContent = `${v1.toFixed(2)} V`;
+      document.getElementById("outR1").textContent = `${rOneWay.toFixed(3)} Ω @ ${T} °C`;
+      document.getElementById("outVdrop2").textContent = `${v2.toFixed(2)} V`;
+      document.getElementById("outWatts").textContent = `${watts.toFixed(1)} W`;
+      document.getElementById("outCabAdvice").textContent = v1 > 4.0 ? "Consider stepping up cable mm²" : "Good voltage efficiency";
+
+      // 5. Dynamic Monitoring Hardware Package CTA
+      const qty = Math.max(1, Math.round(parseFloat(document.getElementById("hwQty").value) || 25));
+      const totCable = lenM * 2;
+      const summary = `Selected Monitoring MTO: ${qty} × CP Test Stations (with Calibrated Shunts) + ${qty} × Dry-Shipped Cu/CuSO4 Reference Electrodes + ${qty} × IR-Free Polarization Coupons (${areaCm2} cm²) + ${totCable} m × ${mm2} mm² ${jacket} CP Cable.`;
+      document.getElementById("pkgLine").textContent = summary;
+
+      const waMsg = `Hello CathPro, please quote CP Field Monitoring Package: ${qty} pcs CP Test Stations with shunts + ${qty} pcs Dry-Shipped Cu/CuSO4 Reference Electrodes + ${qty} pcs Polarization Coupons (${areaCm2} cm2) + ${totCable} m of ${mm2} mm2 ${jacket} CP Cable.`;
+      document.getElementById("waLink").href = `https://wa.me/8615978781890?text=${encodeURIComponent(waMsg)}`;
+      document.getElementById("mailLink").href = `mailto:sales@cathprocp.com?subject=${encodeURIComponent("CP Monitoring Test Stations & Reference Electrodes RFQ")}&body=${encodeURIComponent(waMsg)}`;
+    }
+
+    document.querySelectorAll("form").forEach(f => f.addEventListener("submit", e => { e.preventDefault(); updateAll(); }));
+    document.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("input", updateAll);
+      el.addEventListener("change", updateAll);
+    });
+    updateAll();
+  </script>
+</body>
+</html>
